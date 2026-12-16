@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="785" viewBox="0 0 960 785" role="img" aria-labelledby="title description">
+  <title id="title">An interrupted index append is retried with the same key. The index reuses its receipt without duplicating the entry.</title>
+  <desc id="description">The agent saves the request key, logs START and sends the append to the index. The index persists both the entry and receipt. After interruption the agent recovers the key from the workflow, retries the append, receives the existing receipt and records DONE.</desc>
+  <defs>
+    <style>
+      svg { --bg:#f8fafc; --frame:#cbd8e6; --fg:#152d48; --sub:#3b536b; --line:#59708b; --card:#fff; --end:#152d48; --on:#fff }
+      .green {color:#00786d} .blue {color:#2a5bc0} .amber {color:#b64d18} .violet {color:#6b51b8}
+      .neutral {color:var(--line)} .ink {color:var(--end)}
+      .page {fill:var(--bg)} .outline {stroke:var(--frame);stroke-width:2}
+      .line,.glyph {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
+      .return {stroke-dasharray:7 7}
+      .box {fill:var(--card);stroke:currentColor;stroke-opacity:.48;stroke-width:1.8}
+      .well {fill:currentColor;fill-opacity:.1}
+      text {font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-weight:650;fill:var(--fg)}
+      .main,.title,.mini {letter-spacing:-.3px} .body {font-weight:400;fill:var(--sub)}
+      .tag,.mini {fill:currentColor} .ink .box {fill:var(--end);stroke:none}
+      .ink text {fill:var(--on)} .ink .well {fill:var(--on);fill-opacity:.13} .ink use {color:var(--on)}
+      @media (prefers-color-scheme:dark) {
+        svg {--bg:#101b2a; --frame:#334960; --fg:#f1f5fc; --sub:#c0cfe2; --line:#abbfd7; --card:#1a2b41; --end:#dceaff; --on:#10213a}
+        .green {color:#5ddccb} .blue {color:#94bbff} .amber {color:#ffaf7c} .violet {color:#c2affe}
+      }
+    </style>
+    <g id="doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="key" class="glyph"><circle cx="15" cy="17" r="11"/><path d="m23 25 19 19m-7-7 6-6m-1 11 5-5M12 14l2-2"/></g>
+  </defs>
+  <rect class="page outline" x="1" y="1" width="958" height="783" rx="24"/>
+  <g class="neutral"><path class="line return" d="M98 85L98 756"/></g>
+  <g class="ink"><rect x="14" y="23" rx="12" width="168" height="62" class="box"/><text class="title" x="98" y="62" font-size="22" >Agent</text></g>
+  <g class="neutral"><path class="line return" d="M471 85L471 756"/></g>
+  <g class="ink"><rect x="387" y="23" rx="12" width="168" height="62" class="box"/><text class="title" x="471" y="62" font-size="22" >Workflow file</text></g>
+  <g class="neutral"><path class="line return" d="M849 85L849 756"/></g>
+  <g class="ink"><rect x="765" y="23" rx="12" width="168" height="62" class="box"/><text class="title" x="849" y="62" font-size="22" >Local index</text></g>
+  <g class="blue"><path class="line" d="M98 151L471 151"/><path fill="currentColor" d="M471 151l-12 -7v14Z"/></g>
+  <rect class="page" x="129.25" y="111" width="310.5" height="32" rx="9"/>
+  <text class="tag" x="284.5" y="135" font-size="20" style="fill:var(--fg)">Save the completed request key</text>
+  <circle class="blue" fill="currentColor" cx="98" cy="151" r="5"/>
+  <g class="blue"><path class="line" d="M98 219L471 219"/><path fill="currentColor" d="M471 219l-12 -7v14Z"/></g>
+  <rect class="page" x="160.3" y="179" width="248.39999999999998" height="32" rx="9"/>
+  <text class="tag" x="284.5" y="203" font-size="20" style="fill:var(--fg)">Log START for the append</text>
+  <circle class="blue" fill="currentColor" cx="98" cy="219" r="5"/>
+  <g class="green"><path class="line" d="M98 287L849 287"/><path fill="currentColor" d="M849 287l-12 -7v14Z"/></g>
+  <rect class="page" x="323.425" y="247" width="300.15" height="32" rx="9"/>
+  <text class="tag" x="473.5" y="271" font-size="20" style="fill:var(--fg)">Append the entry with its key</text>
+  <circle class="green" fill="currentColor" cx="98" cy="287" r="5"/>
+  <g class="green"><rect x="533" y="305" rx="12" width="390" height="51" class="box"/><text class="title" x="728" y="338" font-size="20" >Save entry and receipt together</text></g>
+  <g class="green"><path class="line return" d="M849 410L98 410"/><path fill="currentColor" d="M98 410l12 -7v14Z"/></g>
+  <rect class="page" x="350.5" y="370" width="246" height="32" rx="9"/>
+  <text class="tag" x="473.5" y="394" font-size="20" style="fill:var(--fg)">Return the receipt</text>
+  <circle class="green" fill="currentColor" cx="849" cy="410" r="5"/>
+  <g class="amber"><rect x="30" y="435" rx="12" width="900" height="58" class="box"/><text class="mini" x="480" y="472" font-size="23" >Interruption before DONE</text></g>
+  <g class="blue"><path class="line" d="M98 555L471 555"/><path fill="currentColor" d="M471 555l-12 -7v14Z"/></g>
+  <rect class="page" x="124.07500000000002" y="515" width="320.84999999999997" height="32" rx="9"/>
+  <text class="tag" x="284.5" y="539" font-size="20" style="fill:var(--fg)">Recover key and unfinished step</text>
+  <circle class="blue" fill="currentColor" cx="98" cy="555" r="5"/>
+  <g class="green"><path class="line" d="M98 623L849 623"/><path fill="currentColor" d="M849 623l-12 -7v14Z"/></g>
+  <rect class="page" x="245.8" y="583" width="455.4" height="32" rx="9"/>
+  <text class="tag" x="473.5" y="607" font-size="20" style="fill:var(--fg)">Retry the identical append with the same key</text>
+  <circle class="green" fill="currentColor" cx="98" cy="623" r="5"/>
+  <g class="green"><path class="line return" d="M849 688L98 688"/><path fill="currentColor" d="M98 688l12 -7v14Z"/></g>
+  <rect class="page" x="333.775" y="648" width="279.45" height="32" rx="9"/>
+  <text class="tag" x="473.5" y="672" font-size="20" style="fill:var(--fg)">Return the existing receipt</text>
+  <circle class="green" fill="currentColor" cx="849" cy="688" r="5"/>
+  <g class="blue"><path class="line" d="M98 751L471 751"/><path fill="currentColor" d="M471 751l-12 -7v14Z"/></g>
+  <rect class="page" x="139.6" y="711" width="289.8" height="32" rx="9"/>
+  <text class="tag" x="284.5" y="735" font-size="20" style="fill:var(--fg)">Record DONE with the receipt</text>
+  <circle class="blue" fill="currentColor" cx="98" cy="751" r="5"/>
+</svg>

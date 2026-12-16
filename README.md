@@ -29,22 +29,7 @@ The independent index counts distinct execution and item pairs as unique effects
 
 ## Recovery model
 
-```mermaid
-sequenceDiagram
-    participant A as Agent
-    participant W as Workflow file
-    participant I as Local index file
-    A->>W: Save request key as completed
-    A->>W: Record append START
-    A->>I: Append with key
-    I->>I: Save entry and receipt together
-    I-->>A: Return receipt
-    Note over A,W: Interrupt before DONE
-    A->>W: Recover saved key and unfinished append
-    A->>I: Retry identical append with same key
-    I-->>A: Return existing receipt
-    A->>W: Record DONE with receipt
-```
+![An interrupted index append is retried with the same key. The index reuses its receipt without duplicating the entry.](docs/step-recovery.svg)
 
 * **Naive append** repeats an unfinished attempt with no key. Each accepted dispatch adds an entry.
 * **Keyed append** records the key in a dedicated predecessor step. The key encodes the execution ID, item ID and an injectable identifier. Replays reuse it. The index checks a SHA-256 digest of the execution, item and payload. It returns the original receipt for a matching request and raises `KeyConflict` if the key is reused for different data.
