@@ -50,6 +50,38 @@ The workflow identifies each step by execution, position, operation name and req
 
 Use `--json` for event histories. Each entry shows the operation, attempt number and transition. The demo models a single writer and process interruptions at explicit boundaries. Each file uses a flushed temporary sibling followed by atomic replacement. There is no shared transaction, multiwriter coordination or simulated power loss. Preventing duplicate effects across repeated calls requires a service that retains and enforces the key for the full retry window.
 
+## Practical Use Cases
+
+Three standalone offline workflows under `use_cases/` apply `stepguard`'s `Runner`, `Journal`, `Index`, and `storage` primitives to multi-step operational scenarios:
+
+1. **Multi-Step Invoice Settlement Across Crash Waves** (`use_cases/invoice_settlement_batch.py`): Runs a 6-invoice vendor disbursement batch through four sequential worker crashes (`after-effect`, `before-start-ack`, `after-start`, and `after-done`) across `naive`, `keyed`, and `suppress`. Performs per-invoice ledger-to-workflow auditing (`audit_settlement_ledger`) verifying request-key bindings, journal transitions, and exact receipt correspondence so overpayments and missing disbursements never cancel each other out. Under default seed `42` (`$11,338.75` scheduled), `keyed` settles all 6 invoices with `$0.00` overpayment and `0` duplicates, `naive` incurs 2 duplicate disbursements (`$2,747.25` overpayment), and `suppress` halts with 1 unresolved interruption (`$8,960.50` unpaid).
+2. **Ambiguous-Write Reconciliation and Replay Safety Gate** (`use_cases/reconciliation_recovery_gate.py`): Reconciles `workflow.json` and `index.json` side-by-side (`reconcile_interrupted_store`) after `suppress` interruptions—verifying operation identity, payload digests, and absence of unplanned/duplicate entries—to distinguish `COMMITTED_UNACKED` (`after-effect`) from `NOT_DISPATCHED` (`after-start`), `PENDING_UNSTARTED`, and `INTEGRITY_MISMATCH`. Also demonstrates how blindly retrying `suppress` with `max_attempts=2` creates duplicates, and runs 6 live `Divergence` plan-drift probes plus 3 `KeyConflict` key-reuse probes (`verify_safety_gates`) verifying zero file-byte mutations on blocked drift probes and zero committed-entry mutations on blocked conflict probes (while `index.json` records each rejected call attempt).
+3. **Multi-Stage Agent Tool Pipeline with Transient Retries and Cold Replay** (`use_cases/durable_tool_pipeline.py`): Executes a 5-stage heterogeneous named tool workflow (`inspect_schema` through `emit_audit_receipt`) using an injectable counting `id_source`, bounded `Rejected` retries (`max_attempts=3`), mid-pipeline `after-effect` and `after-done` crashes, retry-cap exhaustion persistence, and repeated cold-start replays with a strict sentinel `id_source` proving `0` extra downstream calls, exact nonce conservation (`5` allocated), and identical receipt chains.
+
+Run all three use cases offline:
+
+```sh
+python -m use_cases
+python -m use_cases --json --seed 42
+```
+
+## Benchmarks
+
+The offline benchmark harness measures wall-clock latency with `time.perf_counter()` (excluding fixture generation and temporary directory setup/teardown from timed windows, and batching sub-millisecond read-only passes 15x per sample to reduce timer jitter) and peak heap usage with `tracemalloc` in a dedicated pass, exercising real `os.fsync` atomic file commits.
+
+```sh
+python -m benchmarks.bench_use_cases
+python -m benchmarks.bench_use_cases --json --runs 5 --seed 42
+```
+
+Measured locally on Python 3.11+ (`--runs 5 --seed 42`, deterministic quality metrics across `PYTHONHASHSEED`; wall-clock latencies vary by storage hardware because every step commit invokes `os.fsync`):
+
+| Use case | Mean (ms) | P50 (ms) | P95 (ms) | Ops/sec | Peak heap (KiB) | Key comparison |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `invoice_settlement_batch` | 246.62 | 251.26 | 258.83 | 4.05 | 44.64 | `keyed` 127.54 ms vs `naive` 107.27 ms (1.19x durability cost; 0 vs 2 duplicates); `keyed` scaling 24.18 -> 23.76 -> 21.88 ms/invoice (4 -> 8 -> 12 invoices) |
+| `reconciliation_recovery_gate` | 188.48 | 175.12 | 231.05 | 5.31 | 59.81 | Read-only reconciliation 0.29 ms; 9 live drift/conflict probes 15.04 ms (0 drift byte mutations, 0 committed-entry mutations; 3 rejected conflict calls logged) |
+| `durable_tool_pipeline` | 212.65 | 212.54 | 220.91 | 4.70 | 58.28 | Initial keyed crash-recovery 93.87 ms vs cold-start cached replay 0.32 ms (~292x replay speedup, 0 service calls) |
+
 ## Code map
 
 | File | Responsibility |
@@ -61,8 +93,16 @@ Use `--json` for event histories. Each entry shows the operation, attempt number
 | `stepguard/journal.py` | Validates legal event transitions and persists workflow results. |
 | `stepguard/index.py` | Commits entries and receipts independently and detects key conflicts. |
 | `stepguard/storage.py` | Provides canonical JSON, digests and atomic single-file replacement. |
+| `use_cases/__init__.py` | Exports the practical use-case entrypoints and auditing helpers. |
+| `use_cases/__main__.py` | CLI runner executing all practical use cases in text or `--json` mode. |
+| `use_cases/invoice_settlement_batch.py` | Multi-invoice settlement batch across four crash waves with per-invoice ledger reconciliation. |
+| `use_cases/reconciliation_recovery_gate.py` | Side-by-side workflow/index reconciliation after interruptions plus plan-drift and key-conflict gates. |
+| `use_cases/durable_tool_pipeline.py` | Multi-stage named tool pipeline with transient rejections, nonce tracking, retry-cap exhaustion, and cold replay. |
+| `benchmarks/__init__.py` | Exports the offline benchmark runner. |
+| `benchmarks/bench_use_cases.py` | Offline latency, peak memory, policy-overhead, scaling, and cold-replay speedup benchmarks. |
 | `tests/test_recovery.py` | Exercises all four failure boundaries, retry limits, invalid histories, and replay in two fresh processes. |
 | `tests/test_index.py` | Checks payload identity, duplicate accounting, invalid numbers and failed file replacement. |
+| `tests/test_use_cases.py` | Unit, invariant, edge-case, determinism, CLI, and benchmark schema tests for all practical use cases. |
 
 ## Sources
 
